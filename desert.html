@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Составы десертов ☕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: #faf7f2;
+            padding: 20px 16px 40px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #3e2723;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .subtitle {
+            color: #6d4c41;
+            margin-bottom: 20px;
+            font-size: 15px;
+            border-left: 4px solid #a1887f;
+            padding-left: 12px;
+        }
+        .search-wrap {
+            margin-bottom: 28px;
+            position: relative;
+        }
+        .search-wrap input {
+            width: 100%;
+            padding: 14px 18px 14px 48px;
+            border-radius: 60px;
+            border: 1px solid #d7ccc8;
+            background: white;
+            font-size: 16px;
+            outline: none;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .search-wrap input:focus {
+            border-color: #8d6e63;
+            box-shadow: 0 4px 12px rgba(109, 76, 65, 0.15);
+        }
+        .search-wrap::before {
+            content: "🔍";
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+            opacity: 0.6;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+            border: 1px solid #efe6e0;
+            transition: all 0.15s;
+            display: flex;
+            flex-direction: column;
+        }
+        .card.hidden {
+            display: none;
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+            gap: 8px;
+        }
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #3e2723;
+            margin: 0;
+        }
+        .badge {
+            background: #efebe9;
+            color: #4e342e;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 30px;
+            white-space: nowrap;
+        }
+        .allergens {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 8px 0 12px;
+        }
+        .allergen {
+            background: #fce4ec;
+            color: #c62828;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+        .ingredients {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0 0;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4e342e;
+        }
+        .ingredients li {
+            padding: 4px 0;
+            border-bottom: 1px dashed #f1ebe7;
+            display: flex;
+            justify-content: space-between;
+        }
+        .ingredients li:last-child {
+            border-bottom: none;
+        }
+        .weight {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #795548;
+            background: #f5f0ec;
+            padding: 8px 14px;
+            border-radius: 40px;
+            align-self: flex-start;
+        }
+        .empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: #8d6e63;
+            font-size: 18px;
+            grid-column: 1 / -1;
+        }
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #a1887f;
+            font-size: 13px;
+            border-top: 1px solid #e0d6cf;
+            padding-top: 24px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🍰 Составы десертов</h1>
+    <div class="subtitle">Актуальная информация для сотрудников · Версия 2.0</div>
+
+    <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Поиск по названию или ингредиенту..." oninput="filterCards()">
+    </div>
+
+    <div class="grid" id="cardGrid">
+        <!-- Карточки десертов будут вставлены через JS (или можно статично, но через JS удобнее) -->
+    </div>
+    <div class="footer">База знаний кофейни · Обновлено 28.07.2026</div>
+</div>
+
+<script>
+    // ===== ДАННЫЕ =====
+    const desserts = [
+        {
+            name: "Чизкейк Нью-Йорк",
+            weight: "200 г",
+            allergens: ["глютен", "молочные", "яйца"],
+            ingredients: [
+                { name: "Сыр сливочный (Филадельфия)", amount: "400 г" },
+                { name: "Сахар", amount: "120 г" },
+                { name: "Яйца", amount: "3 шт" },
+                { name: "Сливки 33%", amount: "100 мл" },
+                { name: "Песочное печенье", amount: "200 г" },
+                { name: "Сливочное масло", amount: "80 г" },
+                { name: "Ванильный экстракт", amount: "1 ч.л." }
+            ]
+        },
+        {
+            name: "Тирамису",
+            weight: "180 г",
+            allergens: ["глютен", "молочные", "яйца"],
+            ingredients: [
+                { name: "Савоярди (бисквитные палочки)", amount: "200 г" },
+                { name: "Маскарпоне", amount: "250 г" },
+                { name: "Яйца", amount: "3 шт" },
+                { name: "Сахар", amount: "80 г" },
+                { name: "Кофе эспрессо", amount: "150 мл" },
+                { name: "Какао-порошок", amount: "для посыпки" }
+            ]
+        },
+        {
+            name: "Морковный торт",
+            weight: "220 г",
+            allergens: ["глютен", "яйца", "орехи (грецкие)"],
+            ingredients: [
+                { name: "Морковь", amount: "300 г" },
+                { name: "Мука пшеничная", amount: "200 г" },
+                { name: "Сахар", amount: "180 г" },
+                { name: "Яйца", amount: "3 шт" },
+                { name: "Растительное масло", amount: "120 мл" },
+                { name: "Грецкие орехи", amount: "100 г" },
+                { name: "Корица", amount: "1 ч.л." },
+                { name: "Сливочный сыр для крема", amount: "200 г" }
+            ]
+        },
+        {
+            name: "Шоколадный брауни",
+            weight: "150 г",
+            allergens: ["глютен", "молочные", "яйца"],
+            ingredients: [
+                { name: "Темный шоколад (70%)", amount: "200 г" },
+                { name: "Сливочное масло", amount: "150 г" },
+                { name: "Сахар", amount: "200 г" },
+                { name: "Яйца", amount: "3 шт" },
+                { name: "Мука", amount: "100 г" },
+                { name: "Какао-порошок", amount: "30 г" },
+                { name: "Грецкие орехи (опционально)", amount: "50 г" }
+            ]
+        },
+        {
+            name: "Лимонный тарт",
+            weight: "190 г",
+            allergens: ["глютен", "молочные", "яйца"],
+            ingredients: [
+                { name: "Песочное тесто (основа)", amount: "250 г" },
+                { name: "Лимонный сок", amount: "120 мл" },
+                { name: "Цедра лимона", amount: "1 ст.л." },
+                { name: "Яйца", amount: "4 шт" },
+                { name: "Сахар", amount: "160 г" },
+                { name: "Сливочное масло", amount: "100 г" }
+            ]
+        },
+        {
+            name: "Панна-котта",
+            weight: "160 г",
+            allergens: ["молочные"],
+            ingredients: [
+                { name: "Сливки 33%", amount: "400 мл" },
+                { name: "Молоко", amount: "100 мл" },
+                { name: "Сахар", amount: "80 г" },
+                { name: "Ванильный стручок", amount: "1 шт" },
+                { name: "Желатин листовой", amount: "6 г" },
+                { name: "Ягодный соус (для подачи)", amount: "по желанию" }
+            ]
+        }
+    ];
+
+    // ===== РЕНДЕР =====
+    const grid = document.getElementById('cardGrid');
+
+    function renderCards(filter = '') {
+        const lowerFilter = filter.toLowerCase();
+        let html = '';
+        let found = false;
+
+        desserts.forEach(d => {
+            const nameMatch = d.name.toLowerCase().includes(lowerFilter);
+            const ingMatch = d.ingredients.some(i => i.name.toLowerCase().includes(lowerFilter));
+            const show = (lowerFilter === '' || nameMatch || ingMatch);
+            if (show) found = true;
+
+            const allergensHtml = d.allergens.map(a => `<span class="allergen">⚠️ ${a}</span>`).join('');
+            const ingredientsHtml = d.ingredients.map(i => 
+                `<li><span>${i.name}</span><span>${i.amount}</span></li>`
+            ).join('');
+
+            html += `
+                <div class="card ${show ? '' : 'hidden'}">
+                    <div class="card-header">
+                        <h2>${d.name}</h2>
+                        <span class="badge">${d.weight}</span>
+                    </div>
+                    <div class="allergens">${allergensHtml}</div>
+                    <ul class="ingredients">${ingredientsHtml}</ul>
+                    <div class="weight">⚖️ Вес порции: ${d.weight}</div>
+                </div>
+            `;
+        });
+
+        if (!found && filter.trim() !== '') {
+            html = `<div class="empty">😕 Ничего не найдено. Попробуйте другой запрос.</div>`;
+        }
+
+        grid.innerHTML = html;
+    }
+
+    // ===== ПОИСК =====
+    function filterCards() {
+        const input = document.getElementById('searchInput');
+        renderCards(input.value);
+    }
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    renderCards('');
+</script>
+</body>
+</html>
